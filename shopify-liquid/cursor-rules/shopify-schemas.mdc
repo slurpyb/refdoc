@@ -1,0 +1,91 @@
+---
+description: Schema standards for sections and blocks
+globs: "blocks/*.liquid,sections/*.liquid"
+alwaysApply: false
+---
+
+# Schema Standards
+
+## Basic Structure
+
+```json
+{
+  "name": "t:names.section_name",
+  "tag": "section",
+  "class": "section-class",
+  "blocks": [{ "type": "@theme" }],
+  "settings": [],
+  "presets": [{ "name": "t:names.section_name" }]
+}
+```
+
+## Translation Keys
+
+All strings use `t:` prefix:
+- `t:names.*` - Component names
+- `t:labels.*` - Setting labels
+- `t:options.*` - Select options
+
+Keys must exist in `locales/en.default.schema.json`
+
+## Setting Types
+
+**Input:** text, textarea, number, range, checkbox, select, radio, richtext
+**Picker:** collection, product, blog, page, image_picker, video, font_picker
+**Info:** header, paragraph
+
+## Settings Order
+
+1. Resource pickers (collection, product)
+2. Layout (columns, spacing)
+3. Typography
+4. Colors
+5. Padding/margin
+
+## Group with Headers
+
+```json
+{
+  "type": "header",
+  "content": "t:headers.layout"
+},
+{
+  "type": "range",
+  "id": "columns",
+  "label": "t:labels.columns"
+}
+```
+
+## Conditional Visibility
+
+```json
+{
+  "visible_if": "{{ block.settings.show_image }}",
+  "type": "image_picker",
+  "id": "image",
+  "label": "t:labels.image"
+}
+```
+
+## Nested Block Presets
+
+Include `block_order` when blocks are objects:
+
+```json
+{
+  "presets": [{
+    "name": "t:names.layout",
+    "blocks": {
+      "header": {
+        "type": "group",
+        "blocks": {
+          "title": { "type": "text" },
+          "price": { "type": "price" }
+        },
+        "block_order": ["title", "price"]
+      }
+    },
+    "block_order": ["header"]
+  }]
+}
+```

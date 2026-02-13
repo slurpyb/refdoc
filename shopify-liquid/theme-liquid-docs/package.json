@@ -1,0 +1,20 @@
+{
+  "name": "@shopify/theme-liquid-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repository for sources of truth relating to Shopify theme liquid content.",
+  "repository": "https://github.com/Shopify/theme-liquid-docs",
+  "author": "Albert Chu <albert.chu@shopify.com>",
+  "license": "MIT",
+  "scripts": {
+    "format": "prettier --write \"schemas/theme/*.json\"",
+    "format:check": "prettier --check --ignore-unknown \"schemas/theme/*.json\"",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "lodash.set": "^4.3.2",
+    "prettier": "^2.8.8",
+    "vitest": "^0.32.2",
+    "vscode-json-languageservice": "^5.3.10"
+  }
+}

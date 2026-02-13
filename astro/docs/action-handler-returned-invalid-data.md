@@ -1,0 +1,14 @@
+# Action handler returned invalid data.
+
+> **ActionsReturnedInvalidDataError**: Action handler returned invalid data. Handlers should return serializable data types like objects, arrays, strings, and numbers. Parse error: ERROR
+
+## What went wrong?
+
+[Section titled “What went wrong?”](#what-went-wrong)
+
+Action handler returned invalid data. Handlers should return serializable data types, and cannot return a Response object.
+
+**See Also:**
+
+* [Actions handler reference](/en/reference/modules/astro-actions/#handler-property)
+

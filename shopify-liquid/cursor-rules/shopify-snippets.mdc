@@ -1,0 +1,71 @@
+---
+description: Snippet development standards
+globs: snippets/*.liquid
+alwaysApply: false
+---
+
+# Snippet Standards
+
+## Required Structure
+
+```liquid
+{% doc %}
+  Component description
+
+  @param {object} product - Product object (required)
+  @param {string} [class] - Additional CSS classes
+  @param {boolean} [lazy_load] - Enable lazy loading (default: true)
+
+  @example
+  {% render 'product-card', product: product, lazy_load: true %}
+{% enddoc %}
+
+{% liquid
+  # Defaults
+  assign lazy_load = lazy_load | default: true
+  assign class = class | default: ''
+
+  # Early return if required param missing
+  unless product
+    echo '<!-- Error: product required for product-card -->'
+    break
+  endunless
+%}
+
+<div class="product-card {{ class }}">
+  {# Component markup #}
+</div>
+
+{% stylesheet %}
+  .product-card { }
+{% endstylesheet %}
+```
+
+## LiquidDoc Types
+
+| Type | Description |
+|------|-------------|
+| `{object}` | Liquid object (product, collection) |
+| `{string}` | Text value |
+| `{number}` | Numeric value |
+| `{boolean}` | true/false |
+| `{array}` | Array of items |
+| `[param]` | Optional (brackets) |
+
+## Parameter Handling
+
+1. **Always provide defaults** for optional params
+2. **Early return** if required params missing
+3. **Use descriptive error comments** for debugging
+
+```liquid
+{% liquid
+  assign show_vendor = show_vendor | default: false
+  assign image_ratio = image_ratio | default: 'adapt'
+
+  unless product
+    echo '<!-- Error: product required -->'
+    break
+  endunless
+%}
+```

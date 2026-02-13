@@ -1,0 +1,26 @@
+# Version tracking (local state)
+.docs-version.json
+
+# Cached upstream source
+panda-llms-full.txt
+
+# Update summaries (transient)
+UPDATE-*.md
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

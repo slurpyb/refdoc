@@ -1,0 +1,98 @@
+
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["name", "settings"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "tag": {
+      "type": "string",
+      "enum": ["div", "section", "aside", "header", "footer", "main"]
+    },
+    "class": {
+      "type": "string"
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "id", "label"],
+        "properties": {
+          "type": {
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "range",
+              "color",
+              "checkbox",
+              "select",
+              "radio",
+              "collection",
+              "product",
+              "blog",
+              "page",
+              "header",
+              "paragraph",
+              "image_picker",
+              "font_picker",
+              "video",
+              "richtext"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "visible_if": {
+            "type": "string",
+            "pattern": "\\{\\{\\s+[a-zA-Z_][a-zA-Z0-9_]*\\s+\\}\\}"
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "settings"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^(@theme|@app|[a-z][a-z0-9_]*)$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "settings": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "settings": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

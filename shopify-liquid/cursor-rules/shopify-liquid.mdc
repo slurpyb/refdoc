@@ -1,0 +1,59 @@
+---
+description: Liquid syntax and patterns for Shopify themes
+globs: "**/*.liquid"
+alwaysApply: false
+---
+
+# Liquid Standards
+
+## Valid Tags
+
+**Control Flow:** `if`, `unless`, `case/when`, `for` (limit 50 items)
+**Variables:** `assign`, `capture`, `increment`, `decrement`
+**Include:** `render 'snippet'`, `section 'section'`, `content_for 'blocks'`
+**Forms:** `form 'type'` (cart, product, customer_login, contact, etc.)
+**Other:** `paginate`, `liquid`, `comment`, `raw`
+
+## Valid Filters
+
+**Array:** `first`, `last`, `size`, `where`, `map`, `sort`, `reverse`, `compact`, `concat`
+**String:** `escape`, `truncate`, `handleize`, `replace`, `split`, `upcase`, `downcase`
+**Money:** `money`, `money_with_currency`, `money_without_currency`
+**Media:** `image_url`, `image_tag`, `asset_url`
+**Translation:** `t` (with optional variables)
+
+## Syntax Rules
+
+- Use `{% liquid %}` for multiline logic
+- NO parentheses in conditions - use nested `if`
+- Use `| default:` for fallback values
+- Escape user content: `{{ value | escape }}`
+- Object dot notation: `product.title` not `product['title']`
+
+## Snippet Documentation
+
+```liquid
+{% doc %}
+  Description
+
+  @param {object} product - Required product object
+  @param {string} [class] - Optional CSS classes
+
+  @example
+  {% render 'snippet', product: product %}
+{% enddoc %}
+```
+
+## Inline Variables Pattern
+
+Prefer inline Liquid over excessive variable declarations:
+
+```liquid
+{# Good #}
+<div class="card card--{{ settings.style }}">
+  {{ content | truncate: settings.max | default: 100 }}
+</div>
+
+{# Avoid unless reused #}
+{% assign card_class = 'card card--' | append: settings.style %}
+```

@@ -1,0 +1,80 @@
+---
+description: Section development standards
+globs: sections/*.liquid
+alwaysApply: false
+---
+
+# Section Standards
+
+## Required Structure
+
+```liquid
+<section
+  id="{{ section.id }}"
+  class="section-name"
+  style="
+    --padding-top: {{ section.settings.padding_top }}px;
+    --padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="page-width">
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .section-name {
+    padding-block: var(--padding-top, 40px) var(--padding-bottom, 40px);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.section_name",
+  "tag": "section",
+  "class": "section-name",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:labels.padding_top",
+      "min": 0,
+      "max": 100,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:labels.padding_bottom",
+      "min": 0,
+      "max": 100,
+      "default": 40,
+      "unit": "px"
+    }
+  ],
+  "presets": [{ "name": "t:names.section_name" }]
+}
+{% endschema %}
+```
+
+## Schema Settings Order
+
+1. Resource pickers (collection, product, blog, page)
+2. Layout settings (columns, spacing)
+3. Typography settings
+4. Color settings
+5. Padding/margin last
+
+## CSS Variables vs Classes
+
+**Single property** = CSS variable:
+```liquid
+<div style="--gap: {{ settings.gap }}px">
+```
+
+**Multiple properties** = CSS class:
+```liquid
+<div class="{{ settings.layout }}">
+```

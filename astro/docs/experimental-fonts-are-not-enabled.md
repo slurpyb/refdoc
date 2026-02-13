@@ -1,0 +1,10 @@
+# Experimental fonts are not enabled
+
+> **ExperimentalFontsNotEnabled**: The Font component is used but experimental fonts have not been registered in the config.
+
+## What went wrong?
+
+[Section titled “What went wrong?”](#what-went-wrong)
+
+Font component is used but experimental fonts have not been registered in the config.
+

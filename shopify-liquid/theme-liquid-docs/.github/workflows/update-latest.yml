@@ -1,0 +1,56 @@
+name: Update the 'data/latest.json' file
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Write latest sha to latest.json
+        run: |
+          echo -e { \"revision\": \"$(git rev-parse HEAD)\" }\\n > data/latest.json
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Create Pull Request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            # Configure git
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+
+            # Create and switch to new branch
+            BRANCH_NAME="update-ai-docs-$(date +%Y%m%d-%H%M%S)"
+            git checkout -b "$BRANCH_NAME"
+
+            # Commit changes
+            git add data/latest.json
+            git commit -m "Update the 'data/latest.json' file"
+
+            # Push branch
+            git push origin "$BRANCH_NAME"
+
+            # Create pull request using GitHub CLI
+            gh pr create \
+              --title "Update the 'data/latest.json' file" \
+              --body "Automated update of latest revision data.
+
+            - Updated \`data/latest.json\` with current revision SHA" \
+              --base main \
+              --head "$BRANCH_NAME"
+          else
+            echo "No changes to commit"
+          fi

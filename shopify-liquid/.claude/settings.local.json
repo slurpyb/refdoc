@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(wc:*)",
+      "Bash(yarn:*)",
+      "Bash(node:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "(tool == \"Write\" || tool == \"Edit\") && tool_input.file_path matches \"\\\\.liquid$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\ninput=$(cat)\nfile_path=$(echo \"$input\" | jq -r '.tool_input.file_path // \"\"')\n\nif [ -z \"$file_path\" ] || [ ! -f \"$file_path\" ]; then\n  echo \"$input\"\n  exit 0\nfi\n\nerrors=\"\"\n\n# Check: snippets and blocks must have {% doc %} tag\ndir=$(basename \"$(dirname \"$file_path\")\")\nif [ \"$dir\" = \"snippets\" ]; then\n  if ! grep -q '{%[-\\s]*doc' \"$file_path\" 2>/dev/null; then\n    errors=\"${errors}[Hook] ERROR: Snippet missing {% doc %} tag - required for all snippets\\n\"\n  fi\nfi\n\n# Check: sections and blocks must have {% schema %} tag\nif [ \"$dir\" = \"sections\" ] || [ \"$dir\" = \"blocks\" ]; then\n  if ! grep -q '{%[-\\s]*schema' \"$file_path\" 2>/dev/null; then\n    errors=\"${errors}[Hook] ERROR: Missing {% schema %} tag - required for sections and blocks\\n\"\n  fi\nfi\n\n# Check: blocks must have block.shopify_attributes\nif [ \"$dir\" = \"blocks\" ]; then\n  if ! grep -q 'block\\.shopify_attributes' \"$file_path\" 2>/dev/null; then\n    errors=\"${errors}[Hook] WARN: Block missing {{ block.shopify_attributes }} on root element\\n\"\n  fi\nfi\n\n# Check: hardcoded English strings in HTML (simple heuristic)\nhardcoded=$(grep -nE '>\\s*[A-Z][a-z]{2,}(\\s+[a-z]+){1,}\\s*<' \"$file_path\" 2>/dev/null | grep -v '{%' | grep -v '{{' | grep -v 'comment' | head -3)\nif [ -n \"$hardcoded\" ]; then\n  errors=\"${errors}[Hook] WARN: Possible hardcoded text (use {{ 'key' | t }} instead):\\n${hardcoded}\\n\"\nfi\n\n# Check: Liquid code inside {% stylesheet %} or {% javascript %} tags\nif grep -Pzo '(?s)\\{%[-\\s]*stylesheet[-\\s]*%\\}.*?\\{\\{.*?\\}\\}.*?\\{%[-\\s]*endstylesheet' \"$file_path\" 2>/dev/null | grep -q '{{'; then\n  errors=\"${errors}[Hook] ERROR: Liquid output tags found inside {% stylesheet %} - Liquid is not rendered there\\n\"\nfi\nif grep -Pzo '(?s)\\{%[-\\s]*javascript[-\\s]*%\\}.*?\\{\\{.*?\\}\\}.*?\\{%[-\\s]*endjavascript' \"$file_path\" 2>/dev/null | grep -q '{{'; then\n  errors=\"${errors}[Hook] ERROR: Liquid output tags found inside {% javascript %} - Liquid is not rendered there\\n\"\nfi\n\n# Check: {% include %} usage (deprecated, use {% render %})\nif grep -q '{%[-\\s]*include' \"$file_path\" 2>/dev/null; then\n  errors=\"${errors}[Hook] ERROR: {% include %} is deprecated - use {% render %} instead\\n\"\nfi\n\n# Check: ID selectors in stylesheet blocks\nif grep -Pzo '(?s)\\{%[-\\s]*stylesheet[-\\s]*%\\}.*?\\{%[-\\s]*endstylesheet' \"$file_path\" 2>/dev/null | grep -qE '#[a-zA-Z]'; then\n  errors=\"${errors}[Hook] WARN: ID selector found in {% stylesheet %} - use class selectors instead\\n\"\nfi\n\n# Check: !important in stylesheet blocks\nif grep -Pzo '(?s)\\{%[-\\s]*stylesheet[-\\s]*%\\}.*?\\{%[-\\s]*endstylesheet' \"$file_path\" 2>/dev/null | grep -q '!important'; then\n  errors=\"${errors}[Hook] WARN: !important found in {% stylesheet %} - avoid unless justified with comment\\n\"\nfi\n\nif [ -n \"$errors\" ]; then\n  echo -e \"$errors\" >&2\nfi\n\necho \"$input\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "(tool == \"Write\" || tool == \"Edit\") && tool_input.file_path matches \"locales/.*\\\\.json$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\ninput=$(cat)\nfile_path=$(echo \"$input\" | jq -r '.tool_input.file_path // \"\"')\n\nif [ -z \"$file_path\" ] || [ ! -f \"$file_path\" ]; then\n  echo \"$input\"\n  exit 0\nfi\n\n# Validate JSON syntax\nif ! python3 -c \"import json; json.load(open('$file_path'))\" 2>/dev/null; then\n  echo \"[Hook] ERROR: Invalid JSON in locale file $file_path\" >&2\nfi\n\n# Check nesting depth (max 3 levels)\ndeep_keys=$(python3 -c \"\nimport json, sys\ndef check_depth(obj, depth=0, path=''):\n    if depth > 3:\n        print(f'Key too deep (>{3} levels): {path}')\n    if isinstance(obj, dict):\n        for k, v in obj.items():\n            check_depth(v, depth+1, f'{path}.{k}' if path else k)\ntry:\n    data = json.load(open('$file_path'))\n    check_depth(data)\nexcept: pass\n\" 2>/dev/null)\n\nif [ -n \"$deep_keys\" ]; then\n  echo \"[Hook] WARN: Translation keys nested too deep (max 3 levels):\" >&2\n  echo \"$deep_keys\" | head -5 >&2\nfi\n\necho \"$input\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "(tool == \"Write\" || tool == \"Edit\") && tool_input.file_path matches \"(sections|blocks)/.*\\\\.liquid$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "#!/bin/bash\ninput=$(cat)\nnew_content=$(echo \"$input\" | jq -r '.tool_input.content // .tool_input.new_string // \"\"')\n\n# Check for parentheses in Liquid conditions (not supported)\nif echo \"$new_content\" | grep -E '{%.*if.*\\(.*\\)' 2>/dev/null | grep -v 'comment' | grep -q '.'; then\n  echo \"[Hook] WARN: Parentheses in Liquid conditions are not supported. Use nested {% if %} instead.\" >&2\nfi\n\n# Check for ternary syntax (not supported in Liquid)\nif echo \"$new_content\" | grep -E '\\?.*:' 2>/dev/null | grep -v 'http' | grep -v 'comment' | grep -q '.'; then\n  echo \"[Hook] WARN: Ternary operators are not supported in Liquid. Use {% if %} instead.\" >&2\nfi\n\necho \"$input\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

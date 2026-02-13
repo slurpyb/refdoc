@@ -1,0 +1,78 @@
+---
+description: Theme block development standards
+globs: blocks/*.liquid
+alwaysApply: false
+---
+
+# Block Standards
+
+## Required Structure
+
+```liquid
+{% doc %}
+  Block description
+
+  @example
+  {% content_for 'block', type: 'block-name', id: 'unique-id' %}
+{% enddoc %}
+
+<div
+  {{ block.shopify_attributes }}
+  class="block-name"
+  style="--var: {{ block.settings.value }};"
+>
+  {# Content using block.settings #}
+</div>
+
+{% stylesheet %}
+  .block-name { }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.block_name",
+  "settings": [],
+  "presets": [{ "name": "t:names.block_name" }]
+}
+{% endschema %}
+```
+
+## Critical Rules
+
+1. **Always include `{{ block.shopify_attributes }}`** - Required for editor
+2. **Only ONE `{% content_for 'blocks' %}`** per file - Capture if needed twice
+3. **Use `{% stylesheet %}`** for scoped CSS
+4. **Translation keys** for all schema strings (`t:names.*`, `t:labels.*`)
+
+## Nested Blocks
+
+```liquid
+<div class="group" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.group",
+  "blocks": [{ "type": "@theme" }],
+  "settings": []
+}
+{% endschema %}
+```
+
+## Presets with Nested Blocks
+
+Include `block_order` when blocks are objects:
+
+```json
+{
+  "presets": [{
+    "name": "t:names.layout",
+    "blocks": {
+      "title": { "type": "text" },
+      "image": { "type": "image" }
+    },
+    "block_order": ["title", "image"]
+  }]
+}
+```

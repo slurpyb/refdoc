@@ -1,0 +1,42 @@
+name: Update PandaCSS Documentation
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Check for documentation updates
+        id: check
+        run: |
+          python3 update_docs.py
+          
+          if [ -f UPDATE-*.md ]; then
+            echo "updates=true" >> $GITHUB_OUTPUT
+            echo "summary_file=$(ls UPDATE-*.md | head -1)" >> $GITHUB_OUTPUT
+          else
+            echo "updates=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Create Pull Request
+        if: steps.check.outputs.updates == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: 'docs: update PandaCSS documentation from upstream'
+          title: '📚 Update PandaCSS Documentation'
+          body-path: ${{ steps.check.outputs.summary_file }}
+          branch: docs/auto-update
+          delete-branch: true
+          labels: documentation, automated

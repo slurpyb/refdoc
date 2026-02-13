@@ -1,0 +1,83 @@
+---
+description: CSS standards for Shopify themes
+globs: "**/*.liquid,**/*.css"
+alwaysApply: false
+---
+
+# CSS Standards
+
+## Specificity
+
+- **Never** use IDs
+- **Avoid** element selectors
+- **Target** `0 1 0` (single class)
+- **Max** `0 4 0` for parent-child
+- **Never** `!important` without comment
+
+## BEM Naming
+
+```css
+.block { }
+.block__element { }
+.block--modifier { }
+.block__element--modifier { }
+```
+
+Use dashes for multi-word: `.product-card__add-button`
+
+## CSS Variables
+
+**Namespace variables:**
+```css
+.product-card {
+  --product-card-padding: 1rem;
+  --product-card-gap: 0.5rem;
+}
+```
+
+**Inline for settings:**
+```liquid
+<section style="--section-padding: {{ settings.padding }}px;">
+```
+
+## Modern CSS
+
+```css
+/* Container queries */
+.grid { container-type: inline-size; }
+@container (min-width: 400px) { }
+
+/* Logical properties (RTL) */
+padding-inline: 1rem;
+margin-block: 2rem;
+text-align: start;
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; }
+}
+```
+
+## Property Order
+
+1. Layout (position, display, flex/grid)
+2. Box model (width, margin, padding, border)
+3. Typography (font-family, font-size)
+4. Visual (background, color)
+5. Animation (transition, transform)
+
+## Nesting Rules
+
+- **No `&` operator** except for states (`:hover`, `:focus`)
+- **Never nest beyond first level** (except media queries)
+- **Media queries** always nested inside selector
+
+```css
+.component {
+  width: 100%;
+
+  @media (min-width: 750px) {
+    width: 50%;
+  }
+}
+```

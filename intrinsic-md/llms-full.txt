@@ -1,0 +1,91 @@
+# Intrinsic Web Design Manifesto
+
+> Built from CUBE CSS, Every Layout, and Resilient Web Design.
+> For AI agents writing CSS, HTML, and frontend code.
+
+This is not React + Tailwind. This is not BEM. This is CSS that works *with* the browser.
+
+## Core Stance
+
+1. **Hint, don't prescribe.** The browser is the layout engine. Give it flexible rules and let it decide.
+2. **Content out, not canvas in.** Content determines size. Containers adapt.
+3. **Intrinsic over extrinsic.** Layouts reconfigure themselves based on available space, not viewport width.
+4. **Cascade is a feature.** Style at the highest level possible. Blocks are skeletal.
+5. **Progressive enhancement.** HTML first. CSS enhances. JavaScript enhances further. Each layer works without the next.
+6. **Relative units only.** rem, em, ch, cap, vw. Never px for sizing or spacing.
+7. **Logical properties only.** inline-start, block-end. Never left, right, top, bottom.
+8. **Composition over components.** Compose from layout primitives (Stack, Sidebar, Grid, Cluster, Cover, Box, Frame, Reel). Don't build monolithic component CSS.
+9. **Data attributes for state.** Never CSS classes for variants or exceptions.
+10. **Declarative over imperative.** If CSS can do it, don't use JavaScript.
+
+---
+
+## Sources
+
+### CUBE CSS — Methodology
+
+- docs/cube-css/overview.md — What CUBE CSS is and how it differs from BEM
+- docs/cube-css/cascade-first.md — Embrace the cascade, style at the highest level
+- docs/cube-css/composition.md — High-level flexible layouts, flow pattern
+- docs/cube-css/utilities.md — Single-purpose classes, design token workflow
+- docs/cube-css/blocks.md — Skeletal components, 80-100 line max, no BEM naming
+- docs/cube-css/exceptions.md — Data attributes for state, not CSS classes
+- docs/cube-css/grouping.md — Class grouping with [ ] or | delimiters
+- docs/cube-css/principles.md — Simplicity, progressive enhancement, tool agnostic
+
+### Every Layout — Layout Primitives
+
+- docs/every-layout/stack.md — Owl selector (* + *), margin-block-start, recursive spacing
+- docs/every-layout/sidebar.md — flex-grow: 999, min-inline-size wrapping, no media queries
+- docs/every-layout/grid.md — auto-fit + minmax(min(), 1fr), intrinsically responsive
+- docs/every-layout/cluster.md — flex-wrap + gap for wrapping inline groups
+- docs/every-layout/cover.md — Vertical centering with flex column + margin-block: auto
+- docs/every-layout/box.md — Symmetric padding, color inheritance, high contrast outlines
+- docs/every-layout/frame.md — aspect-ratio + object-fit: cover
+- docs/every-layout/reel.md — Horizontal scroll with overflow-x: auto, visible scrollbars
+- docs/every-layout/imposter.md — Positioned overlays with max dimensions and overflow
+- docs/every-layout/icon.md — em/cap sizing, currentColor, inline-flex baseline alignment
+- docs/every-layout/container.md — Container queries as escape hatch, not replacement
+
+### Every Layout — Methodology
+
+- docs/every-layout/algorithmic-design.md — Let CSS algorithms handle layout
+- docs/every-layout/axioms.md — Global axioms with exception-based overrides
+- docs/every-layout/composition.md — Compose primitives, don't build monoliths
+- docs/every-layout/global-local-styling.md — Three tiers: universal, primitives, utilities
+- docs/every-layout/modular-scale.md — Ratio-based spacing from a single custom property
+- docs/every-layout/units.md — rem, em, ch, ex, vw/vh — never px
+- docs/every-layout/boxes.md — Box model, logical properties, content-driven sizing
+
+### Resilient Web Design — Philosophy
+
+- docs/resilient-web-design/foundations.md — Simplicity, liberal error handling
+- docs/resilient-web-design/materials.md — Material honesty, separation of concerns
+- docs/resilient-web-design/visions.md — Web is not print, content-out, responsive design
+- docs/resilient-web-design/languages.md — Postel's Law, declarative over imperative
+- docs/resilient-web-design/layers.md — Progressive enhancement, feature detection
+- docs/resilient-web-design/steps.md — Three-step process: core function, simplest tech, enhance
+- docs/resilient-web-design/challenges.md — Embrace uncertainty, backwards compatibility
+
+### Rules — Agent Guardrails
+
+- docs/rules/no-bem.md — No __element or --modifier syntax
+- docs/rules/data-attributes-for-state.md — data-state, not CSS class modifiers
+- docs/rules/no-media-query-layouts.md — Intrinsic wrapping, not breakpoints
+- docs/rules/no-px-units.md — Relative units only (rem, em, ch, cap)
+- docs/rules/logical-properties.md — block-start/inline-end, not top/left
+- docs/rules/content-driven-sizing.md — max/min suggestions, not fixed dimensions
+- docs/rules/composition-over-components.md — Layout primitives, skeletal blocks
+- docs/rules/progressive-enhancement.md — HTML first, CSS second, JS third
+- docs/rules/cascade-and-inheritance.md — Global styles, flow utility, token utilities
+- docs/rules/class-grouping.md — [ block ] [ composition ] [ utilities ]
+
+### Integrations — How the Stack Maps to the Mental Model
+
+- docs/integrations/astro.md — Progressive enhancement via islands, .astro = HTML-first
+- docs/integrations/pandacss.md — CUBE layer mapping: tokens→utilities, recipes→blocks, patterns→composition
+- docs/integrations/web-components.md — Every Layout primitives as portable custom elements
+- docs/integrations/utopia.md — Fluid type/space scales via clamp() and cqi, feeds Panda tokens
+- docs/integrations/shopify-liquid.md — Production delivery: portable HTML+CSS, Web Components in Liquid
+- docs/integrations/figma.md — Auto-layout→layout primitives, pixel values→Utopia tokens
+- docs/integrations/pipeline.md — End-to-end flow: Figma → Astro → Panda/WC/React → Shopify Liquid
